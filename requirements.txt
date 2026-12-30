@@ -1,0 +1,7 @@
+numpy==2.5.4
+pandas==3.0.6
+matplotlib==3.11.2
+openpyxl==3.1.5
+Pillow==12.3.0
+python-can==4.7.0
+cantools==46.0.0

@@ -1,0 +1,53 @@
+{
+  "version": "2026-12-29",
+  "limit_source": {
+    "VCU": "VCU V1.6 section 4",
+    "IPB": "IPB V1.5 section 4; user confirmed latter revision values 2026-12-29"
+  },
+  "algorithm": {
+    "step_s": 0.02,
+    "plateau_min_s": 0.4,
+    "baseline_min_s": 0.2,
+    "onset_fraction": 0.02,
+    "plateau_slope_vcu": 5.0,
+    "plateau_slope_ipb": 0.05,
+    "min_change_vcu": 20.0,
+    "min_change_ipb": 0.2,
+    "onset_floor_vcu": 2.0,
+    "onset_floor_ipb": 0.02,
+    "pressure_rise_bar": 1.0,
+    "pressure_release_bar": 1.0,
+    "event_observation_s": 5.0,
+    "zero_torque_tolerance_nm": 2.0,
+    "contact_torque_nm": 20.0,
+    "measurement_method_validated": false
+  },
+  "VCU": {
+    "response_ms": 80.0,
+    "follow_ms": 200.0,
+    "settling_ms": 1000.0,
+    "steady_fraction": 0.05,
+    "steady_floor": 20.0,
+    "overshoot_fraction": 0.1,
+    "overshoot_floor": 30.0,
+    "rise_rate_nm_s": 2000.0,
+    "fall_rate_nm_s": 3000.0
+  },
+  "IPB": {
+    "response_ms": 150.0,
+    "follow_ms": 300.0,
+    "settling_ms": 600.0,
+    "steady_fraction": 0.05,
+    "steady_floor": 0.1,
+    "overshoot_fraction": 0.1,
+    "overshoot_floor": 0.2,
+    "max_gradient_m_s3": 6.0
+  },
+  "limitations": [
+    "CAN反馈不代表独立测量的机械输出",
+    "IPB轮速求导有滤波滞后，延迟与调整时间仅作估算",
+    "起始点、平台识别、建压阈值为可配置算法参数，需实车校准",
+    "初始已激活状态不计为一次握手",
+    "未识别出的试验动作不参与性能判定，不能视为通过"
+  ]
+}
