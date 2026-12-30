@@ -138,8 +138,8 @@ def launch_gui(base):
     base = Path(base).resolve()
     root = tk.Tk()
     root.title("泊车执行器性能分析平台")
-    root.geometry("900x760")
-    root.minsize(760, 650)
+    root.geometry(f"{min(960, root.winfo_screenwidth() - 80)}x{min(800, root.winfo_screenheight() - 100)}")
+    root.minsize(640, 420)
     style = ttk.Style(root)
     if "clam" in style.theme_names():
         style.theme_use("clam")
@@ -151,8 +151,29 @@ def launch_gui(base):
     style.configure(
         "TLabelframe.Label", font=("Arial", 12, "bold"), background="#f4f6fa"
     )
-    frame = ttk.Frame(root, padding=24)
-    frame.pack(fill="both", expand=True)
+    # Reserve the footer before allocating the scrollable content area.
+    footer = ttk.Frame(root, padding=(16, 8, 16, 12))
+    footer.pack(side="bottom", fill="x")
+    body = ttk.Frame(root)
+    body.pack(fill="both", expand=True)
+    canvas = tk.Canvas(body, background="#f4f6fa", highlightthickness=0)
+    scrollbar = ttk.Scrollbar(body, orient="vertical", command=canvas.yview)
+    scrollbar.pack(side="right", fill="y")
+    canvas.pack(side="left", fill="both", expand=True)
+    canvas.configure(yscrollcommand=scrollbar.set)
+    frame = ttk.Frame(canvas, padding=20)
+    content_window = canvas.create_window((0, 0), window=frame, anchor="nw")
+    frame.bind("<Configure>", lambda event: canvas.configure(scrollregion=canvas.bbox("all")))
+    canvas.bind("<Configure>", lambda event: canvas.itemconfigure(content_window, width=event.width))
+
+    def scroll_body(event):
+        if canvas.winfo_exists() and frame.winfo_height() > canvas.winfo_height():
+            step = -1 if event.delta > 0 or getattr(event, "num", None) == 4 else 1
+            canvas.yview_scroll(step * 3, "units")
+
+    root.bind("<MouseWheel>", scroll_body, add="+")
+    root.bind("<Button-4>", scroll_body, add="+")
+    root.bind("<Button-5>", scroll_body, add="+")
     ttk.Label(frame, text="泊车执行器性能分析平台", style="Title.TLabel").pack(
         anchor="w"
     )
@@ -285,11 +306,13 @@ def launch_gui(base):
     b = ttk.Button(dest, text="更改", command=choose_output)
     b.pack(side="left")
     controls.append(b)
-    progressbar = ttk.Progressbar(frame, mode="determinate", maximum=100)
+    progressbar = ttk.Progressbar(footer, mode="determinate", maximum=100)
     progressbar.pack(fill="x", pady=(10, 8))
-    ttk.Label(frame, textvariable=status, font=("Arial", 12, "bold")).pack(anchor="w")
-    ttk.Label(frame, textvariable=detail, wraplength=780).pack(anchor="w", pady=(6, 10))
-    actions = ttk.Frame(frame)
+    ttk.Label(footer, textvariable=status, font=("Arial", 12, "bold")).pack(anchor="w")
+    detail_label = ttk.Label(footer, textvariable=detail, wraplength=580)
+    detail_label.pack(anchor="w", pady=(6, 10))
+    footer.bind("<Configure>", lambda event: detail_label.configure(wraplength=max(200, event.width - 40)))
+    actions = ttk.Frame(footer)
     actions.pack(fill="x", side="bottom", pady=(8, 0))
 
     def enable(enabled):
@@ -453,21 +476,23 @@ def launch_gui(base):
         messagebox.showinfo("已复制", "诊断信息已复制，可粘贴给维护人员。", parent=root)
 
     start = ttk.Button(actions, text="开始分析", command=start_run)
-    start.pack(side="left", padx=(0, 8))
+    start.grid(row=0, column=0, sticky="ew", padx=(0, 8), pady=4)
     cancel = ttk.Button(actions, text="取消", command=cancel_run, state="disabled")
-    cancel.pack(side="left", padx=(0, 8))
+    cancel.grid(row=0, column=1, sticky="ew", padx=(0, 8), pady=4)
     view = ttk.Button(actions, text="查看报告", command=show_reports, state="disabled")
-    view.pack(side="left", padx=(0, 8))
+    view.grid(row=0, column=2, sticky="ew", pady=4)
     folder_button = ttk.Button(
         actions,
         text="打开结果文件夹",
         command=lambda: open_path(run_dir),
         state="disabled",
     )
-    folder_button.pack(side="left", padx=(0, 8))
-    ttk.Button(actions, text="复制诊断信息", command=copy_diagnostics).pack(
-        side="right"
+    folder_button.grid(row=1, column=0, sticky="ew", padx=(0, 8), pady=4)
+    ttk.Button(actions, text="复制诊断信息", command=copy_diagnostics).grid(
+        row=1, column=1, columnspan=2, sticky="ew", pady=4
     )
+    for column in range(3):
+        actions.columnconfigure(column, weight=1)
 
     def close():
         if process and process.poll() is None:
